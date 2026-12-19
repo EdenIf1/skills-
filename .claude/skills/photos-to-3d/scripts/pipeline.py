@@ -52,6 +52,13 @@ class Runner:
             with open(log, encoding="utf-8", errors="replace") as f:
                 tail = f.readlines()[-25:]
             print("".join(tail))
+            # OpenMVS writes its messages to <tool>-*.log in its working folder, not stdout
+            if cwd and os.path.isdir(cwd):
+                logs = sorted((os.path.join(cwd, f) for f in os.listdir(cwd) if f.endswith(".log")),
+                              key=os.path.getmtime)
+                if logs:
+                    with open(logs[-1], encoding="utf-8", errors="replace") as f:
+                        print(f"--- {logs[-1]} ---\n" + "".join(f.readlines()[-25:]))
             sys.exit(f"Step '{step}' failed (exit {p.returncode}). Full log: {log}")
         print(f"    done in {(time.time() - t0) / 60:.1f} min", flush=True)
 
